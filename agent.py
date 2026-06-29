@@ -11,18 +11,14 @@ from tools.shopping_tools import (
 
 load_dotenv()
 
-# Set up the LLM
-# Note: Requires GOOGLE_API_KEY environment variable to be set in .env
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0)
 
-# Define the tools
 tools = [
     search_products_tool,
     get_product_rating_tool,
     get_product_reviews_tool
 ]
 
-# Define the system prompt string
 system_message = (
     "You are a helpful and knowledgeable shopping assistant. "
     "Your goal is to help users find the best products based on their specific requirements. "
@@ -33,13 +29,11 @@ system_message = (
     "Always include the Product Name, ID, Price, and a brief reason why it fits their needs."
 )
 
-# Create the agent
 agent = create_react_agent(llm, tools, prompt=system_message)
 
 def run_shopping_agent(user_query: str) -> str:
     """Run the shopping agent for a given query."""
     try:
-        # LangGraph invoke returns the full state; the last message in 'messages' is the final response
         state = agent.invoke({"messages": [("user", user_query)]})
         final_message = state["messages"][-1]
         

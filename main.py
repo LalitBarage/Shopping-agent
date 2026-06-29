@@ -22,7 +22,6 @@ def recommend_products(request: QueryRequest):
     if not request.query:
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
     
-    # Run the agent to get recommendations
     agent_response = run_shopping_agent(request.query)
     
     return {"response": agent_response}

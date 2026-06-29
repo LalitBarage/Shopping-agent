@@ -33,14 +33,14 @@ def search_products(query: str):
     """
 
     params = (
-        search_pattern,  # product_name
-        search_pattern,  # category
-        search_pattern,  # brand
-        search_pattern,  # ram
-        search_pattern,  # battery
-        search_pattern,  # storage
-        search_pattern,  # description
-        search_pattern   # price
+        search_pattern,  
+        search_pattern,  
+        search_pattern,  
+        search_pattern,  
+        search_pattern,  
+        search_pattern,  
+        search_pattern,  
+        search_pattern   
     )
 
     cur.execute(sql, params)
