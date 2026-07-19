@@ -1,10 +1,11 @@
 # AI Shopping Agent
 
-An intelligent shopping assistant built with FastAPI, LangChain, and LangGraph. It leverages Google's Gemini LLM to help users find the best products based on their specific requirements. The agent interacts with a PostgreSQL database to search for products, check ratings, and analyze reviews to provide personalized recommendations.
+An intelligent shopping assistant built with FastAPI, Streamlit, LangChain, and LangGraph. It leverages Google's Gemini LLM to help users find the best products based on their specific requirements. The agent interacts with a PostgreSQL database to search for products, check ratings, and analyze reviews to provide personalized recommendations.
 
 ## Technologies Used
 
-- **Framework**: [FastAPI](https://fastapi.tiangolo.com/) for building the REST API.
+- **Frontend**: [Streamlit](https://streamlit.io/) for a beautiful, sleek, and modern chat interface.
+- **Backend API**: [FastAPI](https://fastapi.tiangolo.com/) for building the REST API.
 - **AI/LLM**: [Google Generative AI (Gemini 2.5 Flash)](https://ai.google.dev/) for intelligent natural language processing.
 - **Agent Orchestration**: [LangChain](https://python.langchain.com/) and [LangGraph](https://langchain-ai.github.io/langgraph/) (ReAct agent architecture).
 - **Database**: [PostgreSQL](https://www.postgresql.org/) for storing products and reviews.
@@ -14,6 +15,7 @@ An intelligent shopping assistant built with FastAPI, LangChain, and LangGraph. 
 
 ## Project Structure
 
+- `frontend.py`: The entry point for the Streamlit web interface.
 - `main.py`: The entry point for the FastAPI application.
 - `agent.py`: Defines the LangGraph ReAct agent, system prompts, and LLM configuration.
 - `tools/`: Contains the tools the agent uses to interact with the database.
@@ -64,31 +66,30 @@ GOOGLE_API_KEY=your_google_api_key
 Ensure your PostgreSQL database (as defined in `DB_NAME`) is created. Then, populate the database with mock products and reviews by running the data insertion script:
 
 ```bash
-python data_insertion_script.py
+uv run python data_insertion_script.py
 ```
 This script will automatically create the necessary `products` and `reviews` tables and insert ~100 sample products along with reviews.
 
 ### 4. Run the Application
 
-Start the FastAPI server by running:
+You can interact with the AI Shopping Agent in two ways:
 
+#### Option A: Run the Streamlit Web Interface (Recommended)
+This starts the sleek, modern dark-themed chat UI where you can ask for product recommendations interactively.
 ```bash
-python main.py
+uv run streamlit run frontend.py
 ```
+Then open `http://localhost:8501` in your browser. *(If prompted for an email in the terminal, you can just press Enter to leave it blank.)*
 
-The server will start on `http://0.0.0.0:8000`.
-
-### 5. Test the API
-
-You can test the AI Shopping Agent interactively using FastAPI's built-in Swagger UI documentation.
-Navigate to:
-[http://localhost:8000/docs](http://localhost:8000/docs)
-
-You can use the `/recommend` endpoint (POST request) with a JSON body like:
-
+#### Option B: Run the FastAPI Backend
+Start the FastAPI server if you want to test the REST API endpoints:
+```bash
+uv run python main.py
+```
+The server will start on `http://0.0.0.0:8000`. You can test it interactively using the Swagger UI documentation at [http://localhost:8000/docs](http://localhost:8000/docs).
+Use the `/recommend` endpoint (POST request) with a JSON body like:
 ```json
 {
   "query": "I am looking for a phone with a good battery life under 50000"
 }
 ```
-The AI agent will analyze your request, query the database via its tools, and return a concise product recommendation.

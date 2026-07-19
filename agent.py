@@ -1,4 +1,27 @@
 import os
+import sys
+import uuid
+import time
+
+# Monkey patch uuid_utils to avoid DLL load failure caused by Application Control policies
+class MockUuidUtilsCompat:
+    @staticmethod
+    def uuid7(timestamp=None, nanos=None):
+        nanoseconds = time.time_ns()
+        timestamp_ms = nanoseconds // 1_000_000
+        random_bytes = os.urandom(10)
+        time_bytes = timestamp_ms.to_bytes(6, byteorder='big')
+        uuid_bytes = bytearray(time_bytes + random_bytes)
+        uuid_bytes[6] = (uuid_bytes[6] & 0x0F) | 0x70
+        uuid_bytes[8] = (uuid_bytes[8] & 0x3F) | 0x80
+        return uuid.UUID(bytes=bytes(uuid_bytes))
+
+class MockUuidUtils:
+    compat = MockUuidUtilsCompat()
+
+sys.modules['uuid_utils'] = MockUuidUtils()
+sys.modules['uuid_utils.compat'] = MockUuidUtilsCompat()
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
 from dotenv import load_dotenv
@@ -26,15 +49,20 @@ system_message = (
     "When a user asks for a recommendation, try searching for relevant keywords related to their request. "
     "Based on users requirement analyze the specification and search that specification from database. "
     "Analyze the search results, look at the features and ratings, and then present a friendly, concise recommendation to the user. "
-    "Always include the Product Name, ID, Price, and a brief reason why it fits their needs."
+    "Always include the Product Name, Price, and a brief reason why it fits their needs. Do NOT include the Product ID."
 )
 
 agent = create_react_agent(llm, tools, prompt=system_message)
 
-def run_shopping_agent(user_query: str) -> str:
-    """Run the shopping agent for a given query."""
+def run_shopping_agent(query_or_messages) -> str:
+    """Run the shopping agent for a given query or chat history."""
     try:
-        state = agent.invoke({"messages": [("user", user_query)]})
+        if isinstance(query_or_messages, str):
+            messages = [("user", query_or_messages)]
+        else:
+            messages = query_or_messages
+            
+        state = agent.invoke({"messages": messages})
         final_message = state["messages"][-1]
         
         content = final_message.content

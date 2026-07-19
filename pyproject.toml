@@ -13,5 +13,6 @@ dependencies = [
     "psycopg2-binary>=2.9.12",
     "pydantic>=2.13.4",
     "python-dotenv>=1.2.2",
+    "streamlit>=1.59.2",
     "uvicorn>=0.49.0",
 ]
